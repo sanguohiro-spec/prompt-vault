@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta property="og:title" content="Prompt Vault" />
+  <meta property="og:description" content="プロンプト集と画像倉庫" />
+  <title>Prompt Vault</title>
+  <style>
+    :root{--bg:#0b0c10;--card:#11131a;--text:#e8e8ea;--muted:#a6a8b2;--line:#24283a;--accent:#7c5cff;}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+    a{color:inherit}
+    header{position:sticky;top:0;background:rgba(11,12,16,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:10}
+    .wrap{max-width:1100px;margin:0 auto;padding:14px 16px}
+    .top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .brand{display:flex;gap:10px;align-items:center}
+    .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+    .nav{display:flex;gap:10px;align-items:center}
+    .nav a{padding:8px 10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--muted)}
+    .nav a.active{color:var(--text);border-color:rgba(124,92,255,.6);background:rgba(124,92,255,.08)}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    input[type="search"]{flex:1;min-width:240px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0f1118;color:var(--text)}
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{padding:8px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);cursor:pointer;user-select:none}
+    .chip.on{border-color:rgba(124,92,255,.6);color:var(--text);background:rgba(124,92,255,.08)}
+    main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    .card{grid-column:span 12;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+    @media(min-width:860px){.card{grid-column:span 6}}
+    .title{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+    .title h3{margin:0;font-size:16px}
+    .meta{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5}
+    .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    button{padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:#0f1118;color:var(--text);cursor:pointer}
+    button.primary{border-color:rgba(124,92,255,.6);background:rgba(124,92,255,.14)}
+    details{margin-top:10px}
+    summary{cursor:pointer;color:var(--muted)}
+    .codebox{margin-top:10px;background:#0f1118;border:1px solid var(--line);border-radius:14px;padding:12px}
+    pre{margin:0;white-space:pre-wrap;word-break:break-word;color:#eaeaff;font-size:12px;line-height:1.5}
+    .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .thumbs img{width:86px;height:86px;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:pointer}
+    .section{display:none}
+    .section.on{display:block}
+    .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    @media(min-width:700px){.gallery{grid-template-columns:repeat(4,1fr)}}
+    .gitem{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+    .gitem img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:pointer}
+    .gcap{margin-top:8px;color:var(--muted);font-size:12px;line-height:1.4}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:999}
+    .modal.on{display:flex}
+    .modal-inner{max-width:1000px;width:100%}
+    .modal-img{width:100%;max-height:80vh;object-fit:contain;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:#000}
+    .modal-bar{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:var(--muted);gap:10px;flex-wrap:wrap}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="dot"></div>
+        <div>
+          <div style="font-weight:700">Prompt Vault</div>
+          <div style="color:var(--muted);font-size:12px">プロンプト集 と 画像倉庫</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#prompts" id="nav-prompts">プロンプト</a>
+        <a href="#images" id="nav-images">画像倉庫</a>
+      </nav>
+    </div>
+
+    <div class="controls">
+      <input id="q" type="search" placeholder="検索: タイトル, 目的, タグ, 本文" />
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="section-prompts" class="section on">
+    <div class="grid" id="list"></div>
+  </section>
+
+  <section id="section-images" class="section">
+    <div class="gallery" id="gallery"></div>
+  </section>
+</main>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-inner">
+    <img class="modal-img" id="modalImg" alt="" />
+    <div class="modal-bar">
+      <div id="modalCap"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a id="modalOpen" href="#" target="_blank" rel="noopener" style="text-decoration:none">
+          <button class="primary">画像を別タブで開く</button>
+        </a>
+        <button id="modalClose">閉じる</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const state = {
+    items: [],
+    tags: [],
+    activeTags: new Set(),
+    q: ""
+  };
+
+  const el = (id)=>document.getElementById(id);
+
+  function uniqTags(items){
+    const s = new Set();
+    items.forEach(x => (x.tags||[]).forEach(t=>s.add(t)));
+    return [...s].sort((a,b)=>a.localeCompare(b,"ja"));
+  }
+
+  function escapeHtml(str=""){
+    return str.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  async function load(){
+    const res = await fetch("./prompts.json", { cache: "no-store" });
+    const data = await res.json();
+    state.items = Array.isArray(data) ? data : [];
+    state.tags = uniqTags(state.items);
+    renderChips();
+    renderAll();
+    route();
+  }
+
+  function renderChips(){
+    const box = el("chips");
+    box.innerHTML = "";
+    state.tags.forEach(tag=>{
+      const d = document.createElement("div");
+      d.className = "chip";
+      d.textContent = tag;
+      d.onclick = ()=>{
+        if(state.activeTags.has(tag)) state.activeTags.delete(tag);
+        else state.activeTags.add(tag);
+        renderChips();
+        renderAll();
+      };
+      if(state.activeTags.has(tag)) d.classList.add("on");
+      box.appendChild(d);
+    });
+  }
+
+  function matchItem(it){
+    const q = state.q.trim().toLowerCase();
+    const hay = [
+      it.title, it.purpose, (it.tags||[]).join(" "),
+      it.prompt, it.negative, it.notes
+    ].filter(Boolean).join(" ").toLowerCase();
+    const qok = !q || hay.includes(q);
+
+    const at = [...state.activeTags];
+    const tok = at.length === 0 || at.every(t => (it.tags||[]).includes(t));
+    return qok && tok;
+  }
+
+  function copyText(txt){
+    navigator.clipboard.writeText(txt || "");
+  }
+
+  function promptCard(it){
+    const tags = (it.tags||[]).map(t=>`<span class="chip" style="cursor:default">${escapeHtml(t)}</span>`).join("");
+    const imgs = (it.images||[]).map(src=>{
+      return `<img src="${escapeHtml(src)}" alt="" data-src="${escapeHtml(src)}" />`;
+    }).join("");
+
+    return `
+      <div class="card">
+        <div class="title">
+          <div>
+            <h3>${escapeHtml(it.title || "Untitled")}</h3>
+            <div class="meta">${escapeHtml(it.purpose || "")}</div>
+            <div class="meta">${escapeHtml(it.updated || "")}</div>
+          </div>
+          <div class="btnrow">
+            <button class="primary" data-copy="prompt">プロンプトをコピー</button>
+            <button data-copy="negative">ネガをコピー</button>
+          </div>
+        </div>
+
+        <div class="chips" style="margin-top:10px">${tags}</div>
+
+        ${imgs ? `<div class="thumbs" style="margin-top:10px">${imgs}</div>` : ""}
+
+        <details>
+          <summary>本文を見る</summary>
+          <div class="codebox">
+            <div style="color:var(--muted);font-size:12px;margin-bottom:6px">Prompt</div>
+            <pre>${escapeHtml(it.prompt || "")}</pre>
+          </div>
+          ${it.negative ? `
+          <div class="codebox">
+            <div style="color:var(--muted);font-size:12px;margin-bottom:6px">Negative</div>
+            <pre>${escapeHtml(it.negative || "")}</pre>
+          </div>` : ""}
+
+          ${it.notes ? `
+          <div class="meta" style="margin-top:10px">メモ: ${escapeHtml(it.notes)}</div>` : ""}
+        </details>
+      </div>
+    `;
+  }
+
+  function renderPrompts(){
+    const list = el("list");
+    const items = state.items.filter(matchItem);
+    list.innerHTML = items.map(promptCard).join("");
+
+    // bind copy
+    list.querySelectorAll(".card").forEach((card, idx)=>{
+      const it = items[idx];
+      card.querySelectorAll("button[data-copy]").forEach(btn=>{
+        btn.onclick = ()=>{
+          const kind = btn.getAttribute("data-copy");
+          copyText(kind === "negative" ? (it.negative||"") : (it.prompt||""));
+          btn.textContent = "コピー完了";
+          setTimeout(()=>btn.textContent = (kind==="negative"?"ネガをコピー":"プロンプトをコピー"), 900);
+        };
+      });
+      card.querySelectorAll("img[data-src]").forEach(img=>{
+        img.onclick = ()=>openModal(img.getAttribute("data-src"), it.title || "");
+      });
+    });
+  }
+
+  function renderGallery(){
+    const box = el("gallery");
+    const items = state.items.filter(matchItem);
+    const pics = [];
+    items.forEach(it=>{
+      (it.images||[]).forEach(src=>{
+        pics.push({ src, cap: `${it.title || ""} / ${(it.tags||[]).join(", ")}`.trim() });
+      });
+    });
+
+    box.innerHTML = pics.map(p=>`
+      <div class="gitem">
+        <img src="${escapeHtml(p.src)}" alt="" data-src="${escapeHtml(p.src)}" data-cap="${escapeHtml(p.cap)}" />
+        <div class="gcap">${escapeHtml(p.cap)}</div>
+      </div>
+    `).join("");
+
+    box.querySelectorAll("img[data-src]").forEach(img=>{
+      img.onclick = ()=>openModal(img.getAttribute("data-src"), img.getAttribute("data-cap") || "");
+    });
+  }
+
+  function renderAll(){
+    renderPrompts();
+    renderGallery();
+  }
+
+  function route(){
+    const hash = (location.hash || "#prompts").replace("#","");
+    const sp = el("section-prompts");
+    const si = el("section-images");
+    const np = el("nav-prompts");
+    const ni = el("nav-images");
+
+    if(hash === "images"){
+      sp.classList.remove("on"); si.classList.add("on");
+      np.classList.remove("active"); ni.classList.add("active");
+    }else{
+      si.classList.remove("on"); sp.classList.add("on");
+      ni.classList.remove("active"); np.classList.add("active");
+    }
+  }
+
+  function openModal(src, cap){
+    el("modalImg").src = src;
+    el("modalCap").textContent = cap || "";
+    el("modalOpen").href = src;
+    el("modal").classList.add("on");
+    el("modal").setAttribute("aria-hidden","false");
+  }
+  function closeModal(){
+    el("modal").classList.remove("on");
+    el("modal").setAttribute("aria-hidden","true");
+    el("modalImg").src = "";
+  }
+  el("modalClose").onclick = closeModal;
+  el("modal").onclick = (e)=>{ if(e.target.id === "modal") closeModal(); };
+  window.addEventListener("keydown",(e)=>{ if(e.key==="Escape") closeModal(); });
+  window.addEventListener("hashchange", route);
+
+  el("q").addEventListener("input",(e)=>{
+    state.q = e.target.value || "";
+    renderAll();
+  });
+
+  load();
+</script>
+</body>
+</html>
