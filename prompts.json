@@ -1,0 +1,12 @@
+[
+  {
+    "title": "映画的エレベーター写真",
+    "purpose": "混雑したエレベーターのフィルムスチル風",
+    "tags": ["photo", "cinematic", "people"],
+    "updated": "2026-01-29",
+    "prompt": "A cinematic, film-still style photograph inside a crowded elevator during rush hour ...",
+    "negative": "anime, illustration, CGI, text, watermark, logo",
+    "images": ["assets/img/sample1.webp", "assets/img/sample2.webp"],
+    "notes": "構図は背後から腰高。浅い被写界深度。"
+  }
+]
