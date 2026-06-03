@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta property="og:title" content="Prompt Vault" />
-  <meta property="og:description" content="プロンプト集と画像倉庫" />
+  <meta property="og:description" content="プロンプト集と画像倉庫、Kindle向け原稿作成ツール" />
   <title>Prompt Vault</title>
   <style>
     :root{--bg:#0b0c10;--card:#11131a;--text:#e8e8ea;--muted:#a6a8b2;--line:#24283a;--accent:#7c5cff;}
@@ -52,6 +52,15 @@
     .modal-inner{max-width:1000px;width:100%}
     .modal-img{width:100%;max-height:80vh;object-fit:contain;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:#000}
     .modal-bar{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:var(--muted);gap:10px;flex-wrap:wrap}
+
+    .hero{background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(17,19,26,.86));border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+    .hero h1{font-size:22px;margin:0 0 8px}.hero p{color:var(--muted);line-height:1.7;margin:0}
+    .kindle-layout{display:grid;grid-template-columns:1fr;gap:12px}.kindle-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+    @media(min-width:920px){.kindle-layout{grid-template-columns:300px 1fr}.kindle-editor-panel{min-height:680px}}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.field label{color:var(--muted);font-size:12px}.field input,.field textarea,.field select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0f1118;color:var(--text);font:inherit}.field textarea{min-height:90px;resize:vertical}
+    .chapter-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}.chapter-item{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px;border:1px solid var(--line);border-radius:12px;background:#0f1118;cursor:pointer}.chapter-item.on{border-color:rgba(124,92,255,.7);background:rgba(124,92,255,.12)}.chapter-item span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.toolbar button{min-width:42px}.editor-title{font-size:20px;font-weight:700}.word-editor{min-height:430px;background:#f8f5ef;color:#171717;border-radius:14px;border:1px solid #ddd2c2;padding:32px;line-height:1.9;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;outline:none}.word-editor:focus{box-shadow:0 0 0 3px rgba(124,92,255,.2)}.word-editor h1,.word-editor h2{line-height:1.35}.word-editor p{margin:0 0 1em}.status{color:var(--muted);font-size:12px;line-height:1.6}.export-grid{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:620px){.export-grid{grid-template-columns:repeat(3,1fr)}}
+    .import-box{border:1px dashed rgba(124,92,255,.55);border-radius:14px;background:rgba(124,92,255,.06);padding:12px;margin:10px 0}.import-box input[type="file"]{width:100%;color:var(--muted)}.import-box .hint{color:var(--muted);font-size:12px;line-height:1.6;margin-top:8px}.paste-area{min-height:150px}.paste-guide{background:rgba(124,92,255,.1);border:1px solid rgba(124,92,255,.35);border-radius:12px;color:var(--text);font-size:13px;line-height:1.6;padding:10px;margin-bottom:10px}
   </style>
 </head>
 <body>
@@ -68,6 +77,7 @@
       <nav class="nav">
         <a href="#prompts" id="nav-prompts">プロンプト</a>
         <a href="#images" id="nav-images">画像倉庫</a>
+        <a href="#kindle" id="nav-kindle">Kindle原稿</a>
       </nav>
     </div>
 
@@ -86,6 +96,90 @@
   <section id="section-images" class="section">
     <div class="gallery" id="gallery"></div>
   </section>
+
+  <section id="section-kindle" class="section">
+    <div class="hero">
+      <h1>Kindle向け原稿エディタ</h1>
+      <p>中央のクリーム色の編集欄に直接貼り付けられます。長い原稿は左の貼り付け欄やファイル読み込みから章分割して、Kindle Direct Publishingで使いやすいHTML/EPUB/Markdownへ変換できます。下書きはブラウザに自動保存されます。</p>
+    </div>
+
+    <div class="kindle-layout">
+      <aside class="kindle-panel">
+        <div class="field">
+          <label for="bookTitle">本のタイトル</label>
+          <input id="bookTitle" value="無題のKindle本" />
+        </div>
+        <div class="field">
+          <label for="bookSubtitle">サブタイトル</label>
+          <input id="bookSubtitle" placeholder="任意" />
+        </div>
+        <div class="field">
+          <label for="bookAuthor">著者名</label>
+          <input id="bookAuthor" value="著者名" />
+        </div>
+        <div class="field">
+          <label for="bookLanguage">言語</label>
+          <select id="bookLanguage">
+            <option value="ja">日本語</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bookDescription">内容紹介 / メモ</label>
+          <textarea id="bookDescription" placeholder="販売ページ用の説明や制作メモ"></textarea>
+        </div>
+
+        <div class="import-box">
+          <div class="paste-guide">貼る場所: 1章ずつなら右のクリーム色の本文欄へ直接ペースト。長い原稿をまとめて入れるなら下の欄に貼って「貼り付け原稿を取り込む」を押してください。</div>
+          <div class="field">
+            <label for="manuscriptPaste">原稿をここに貼り付ける</label>
+            <textarea id="manuscriptPaste" class="paste-area" placeholder="ここに全文を貼り付けます。例:&#10;第1章 はじめに&#10;本文...&#10;&#10;第2章 次の章&#10;本文..."></textarea>
+          </div>
+          <button class="primary" id="importPastedManuscript">貼り付け原稿を取り込む</button>
+          <div class="field" style="margin-top:12px;margin-bottom:8px">
+            <label for="manuscriptUpload">または原稿ファイルを読み込む</label>
+            <input id="manuscriptUpload" type="file" accept=".txt,.md,.markdown,.html,.htm,text/plain,text/markdown,text/html" />
+          </div>
+          <button id="importManuscript">ファイルを原稿化</button>
+          <div class="hint">対応: TXT / Markdown / HTML。見出し行（# 見出し、または 第1章 など）を章として分割します。読み込み後にEPUB/HTML/Markdownを書き出せます。</div>
+        </div>
+
+        <div class="btnrow">
+          <button class="primary" id="addChapter">章を追加</button>
+          <button id="deleteChapter">章を削除</button>
+        </div>
+        <div class="chapter-list" id="chapterList"></div>
+        <div class="status" id="kindleStatus">準備中...</div>
+      </aside>
+
+      <section class="kindle-panel kindle-editor-panel">
+        <div class="field">
+          <label for="chapterTitle">章タイトル</label>
+          <input class="editor-title" id="chapterTitle" value="はじめに" />
+        </div>
+        <div class="toolbar" aria-label="書式ツールバー">
+          <button data-cmd="bold"><strong>B</strong></button>
+          <button data-cmd="italic"><em>I</em></button>
+          <button data-cmd="formatBlock" data-value="h2">見出し</button>
+          <button data-cmd="formatBlock" data-value="p">本文</button>
+          <button data-cmd="insertUnorderedList">箇条書き</button>
+          <button data-cmd="insertOrderedList">番号</button>
+          <button data-cmd="createLink">リンク</button>
+          <button id="insertPageBreak">改ページ</button>
+        </div>
+        <div id="chapterBody" class="word-editor" contenteditable="true" spellcheck="true">
+          <p>ここに本文を書きます。章ごとに管理し、完成したらEPUBまたはHTMLを書き出してください。</p>
+        </div>
+        <div class="export-grid" style="margin-top:12px">
+          <button class="primary" id="exportEpub">EPUBを書き出す</button>
+          <button id="exportHtml">Kindle用HTMLを書き出す</button>
+          <button id="exportMarkdown">Markdownを書き出す</button>
+        </div>
+        <div class="status" style="margin-top:10px">推奨: KDPへ直接アップロードする場合はEPUB、Kindle Createで仕上げたい場合はHTMLを書き出してください。</div>
+      </section>
+    </div>
+  </section>
+
 </main>
 
 <div class="modal" id="modal" aria-hidden="true">
@@ -260,20 +354,441 @@
     renderGallery();
   }
 
+
+  const kindle = {
+    current: 0,
+    chapters: [
+      { title: "はじめに", body: "<p>ここに本文を書きます。章ごとに管理し、完成したらEPUBまたはHTMLを書き出してください。</p>" }
+    ]
+  };
+  const KINDLE_STORAGE_KEY = "prompt-vault-kindle-draft";
+
+  function slugify(str="book"){
+    const base = str.trim().toLowerCase().replace(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff]+/g,"-").replace(/^-+|-+$/g,"");
+    return base || "kindle-book";
+  }
+
+  function downloadFile(filename, blob){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  }
+
+  function kindleMeta(){
+    return {
+      title: el("bookTitle").value || "無題のKindle本",
+      subtitle: el("bookSubtitle").value || "",
+      author: el("bookAuthor").value || "著者名",
+      language: el("bookLanguage").value || "ja",
+      description: el("bookDescription").value || ""
+    };
+  }
+
+  function saveCurrentChapter(){
+    const chapter = kindle.chapters[kindle.current];
+    if(!chapter) return;
+    chapter.title = el("chapterTitle").value || `第${kindle.current + 1}章`;
+    chapter.body = el("chapterBody").innerHTML || "<p></p>";
+    persistKindleDraft();
+  }
+
+  function loadChapter(index){
+    saveCurrentChapter();
+    kindle.current = Math.max(0, Math.min(index, kindle.chapters.length - 1));
+    const chapter = kindle.chapters[kindle.current];
+    el("chapterTitle").value = chapter.title;
+    el("chapterBody").innerHTML = chapter.body;
+    renderChapterList();
+    setKindleStatus("章を読み込みました");
+  }
+
+  function renderChapterList(){
+    const box = el("chapterList");
+    box.innerHTML = kindle.chapters.map((chapter, idx)=>`
+      <div class="chapter-item ${idx === kindle.current ? "on" : ""}" data-index="${idx}">
+        <span>${idx + 1}. ${escapeHtml(chapter.title || "無題の章")}</span>
+        <span>${plainText(chapter.body).length}字</span>
+      </div>
+    `).join("");
+    box.querySelectorAll(".chapter-item").forEach(item=>{
+      item.onclick = ()=>loadChapter(Number(item.getAttribute("data-index")));
+    });
+  }
+
+  function setKindleStatus(message){
+    const meta = kindleMeta();
+    const chars = kindle.chapters.reduce((sum, chapter)=>sum + plainText(chapter.body).length, 0);
+    el("kindleStatus").textContent = `${message} / ${kindle.chapters.length}章・約${chars.toLocaleString("ja-JP")}字 / ${meta.title}`;
+  }
+
+  function plainText(html=""){
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    return (div.textContent || "").trim();
+  }
+
+  function htmlToMarkdown(html=""){
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    div.querySelectorAll("h1,h2,h3").forEach(h=>h.replaceWith(`\n## ${h.textContent.trim()}\n`));
+    div.querySelectorAll("li").forEach(li=>li.replaceWith(`- ${li.textContent.trim()}\n`));
+    div.querySelectorAll("p,div").forEach(node=>node.append("\n\n"));
+    return (div.textContent || "").replace(/\n{3,}/g,"\n\n").trim();
+  }
+
+
+
+  function markdownInlineToHtml(str=""){
+    return escapeHtml(str)
+      .replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>")
+      .replace(/\*([^*]+)\*/g,"<em>$1</em>")
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>');
+  }
+
+  function markdownToHtml(markdown=""){
+    const lines = markdown.replace(/\r\n?/g,"\n").split("\n");
+    const out = [];
+    let listOpen = false;
+    let para = [];
+    const flushPara = ()=>{
+      if(para.length){
+        out.push(`<p>${markdownInlineToHtml(para.join(" "))}</p>`);
+        para = [];
+      }
+    };
+    const closeList = ()=>{
+      if(listOpen){
+        out.push("</ul>");
+        listOpen = false;
+      }
+    };
+    lines.forEach(line=>{
+      const trimmed = line.trim();
+      if(!trimmed){ flushPara(); closeList(); return; }
+      const heading = trimmed.match(/^(#{1,6})\s+(.+)$/);
+      if(heading){
+        flushPara(); closeList();
+        const level = Math.min(heading[1].length + 1, 3);
+        out.push(`<h${level}>${markdownInlineToHtml(heading[2])}</h${level}>`);
+        return;
+      }
+      const bullet = trimmed.match(/^[-*]\s+(.+)$/);
+      if(bullet){
+        flushPara();
+        if(!listOpen){ out.push("<ul>"); listOpen = true; }
+        out.push(`<li>${markdownInlineToHtml(bullet[1])}</li>`);
+        return;
+      }
+      para.push(trimmed);
+    });
+    flushPara(); closeList();
+    return out.join("\n") || "<p></p>";
+  }
+
+  function htmlDocumentToChapters(html=""){
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const body = doc.body;
+    const headings = [...body.querySelectorAll("h1,h2")];
+    if(!headings.length){
+      return [{ title:"読み込んだ原稿", body:cleanHtmlForBook(body.innerHTML) }];
+    }
+    return headings.map((heading, idx)=>{
+      const nodes = [];
+      let node = heading.nextSibling;
+      while(node && node !== headings[idx + 1]){
+        nodes.push(node.cloneNode(true));
+        node = node.nextSibling;
+      }
+      const div = document.createElement("div");
+      nodes.forEach(n=>div.appendChild(n));
+      return { title:heading.textContent.trim() || `第${idx + 1}章`, body:cleanHtmlForBook(div.innerHTML || "<p></p>") };
+    }).filter(chapter=>chapter.title || plainText(chapter.body));
+  }
+
+  function textToChapters(text="", isMarkdown=false){
+    const normalized = text.replace(/\r\n?/g,"\n").trim();
+    if(!normalized) return [];
+    const lines = normalized.split("\n");
+    const chapters = [];
+    let current = null;
+    const headingPattern = isMarkdown
+      ? /^(?:#{1,2})\s+(.+)$/
+      : /^(第[0-9０-９一二三四五六七八九十百千]+[章話部].*|Chapter\s+\d+.*|はじめに|おわりに)$/i;
+    const pushCurrent = ()=>{
+      if(current){
+        const bodyText = current.lines.join("\n").trim();
+        chapters.push({
+          title: current.title,
+          body: isMarkdown ? markdownToHtml(bodyText) : bodyText.split(/\n{2,}/).map(p=>`<p>${escapeHtml(p).replace(/\n/g,"<br>")}</p>`).join("\n")
+        });
+      }
+    };
+    lines.forEach(line=>{
+      const match = line.trim().match(headingPattern);
+      if(match){
+        pushCurrent();
+        current = { title:(match[1] || match[0]).replace(/^#+\s*/,""), lines:[] };
+      }else{
+        if(!current) current = { title:"読み込んだ原稿", lines:[] };
+        current.lines.push(line);
+      }
+    });
+    pushCurrent();
+    return chapters.filter(chapter=>chapter.title || plainText(chapter.body));
+  }
+
+  function applyImportedChapters(imported, sourceName){
+    if(!imported.length) return setKindleStatus("原稿を読み込めませんでした");
+    saveCurrentChapter();
+    kindle.chapters = imported;
+    kindle.current = 0;
+    if(!el("bookTitle").value || el("bookTitle").value === "無題のKindle本") el("bookTitle").value = sourceName.replace(/\.[^.]+$/, "") || "貼り付け原稿";
+    el("chapterTitle").value = kindle.chapters[0].title;
+    el("chapterBody").innerHTML = kindle.chapters[0].body;
+    renderChapterList();
+    persistKindleDraft();
+    setKindleStatus(`${sourceName} を取り込み、${imported.length}章に分割しました`);
+  }
+
+  function importPastedManuscript(){
+    const text = el("manuscriptPaste").value.trim();
+    if(!text) return setKindleStatus("左の貼り付け欄に原稿を入れてください");
+    const looksLikeMarkdown = /^#{1,2}\s+/m.test(text);
+    applyImportedChapters(textToChapters(text, looksLikeMarkdown), "貼り付け原稿");
+  }
+
+  async function importManuscriptFile(){
+    const file = el("manuscriptUpload").files?.[0];
+    if(!file) return setKindleStatus("読み込む原稿ファイルを選んでください");
+    const text = await file.text();
+    const ext = file.name.split(".").pop().toLowerCase();
+    const isHtml = ["html","htm"].includes(ext) || file.type === "text/html";
+    const isMarkdown = ["md","markdown"].includes(ext) || file.type === "text/markdown";
+    applyImportedChapters(isHtml ? htmlDocumentToChapters(text) : textToChapters(text, isMarkdown), file.name);
+  }
+
+  function cleanHtmlForBook(html=""){
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    div.querySelectorAll("script,style").forEach(n=>n.remove());
+    div.querySelectorAll("span,font").forEach(n=>{
+      const parent = n.parentNode;
+      while(n.firstChild) parent.insertBefore(n.firstChild, n);
+      n.remove();
+    });
+    div.querySelectorAll("*").forEach(n=>{
+      [...n.attributes].forEach(attr=>{
+        if(!["href","src","alt","title","class"].includes(attr.name)) n.removeAttribute(attr.name);
+      });
+    });
+    return div.innerHTML || "<p></p>";
+  }
+
+  function bookHtmlDocument(){
+    saveCurrentChapter();
+    const meta = kindleMeta();
+    const toc = kindle.chapters.map((chapter, idx)=>`<li><a href="#chapter-${idx + 1}">${escapeHtml(chapter.title)}</a></li>`).join("\n");
+    const chapters = kindle.chapters.map((chapter, idx)=>`
+      <section id="chapter-${idx + 1}" class="chapter">
+        <h1>${escapeHtml(chapter.title)}</h1>
+        ${cleanHtmlForBook(chapter.body)}
+      </section>
+    `).join("\n");
+    return `<!doctype html>
+<html lang="${escapeHtml(meta.language)}">
+<head>
+  <meta charset="utf-8">
+  <title>${escapeHtml(meta.title)}</title>
+  <meta name="author" content="${escapeHtml(meta.author)}">
+  <style>
+    body{font-family:serif;line-height:1.75;margin:5%;}
+    h1{page-break-before:always;} .title-page h1{page-break-before:auto;}
+    .title-page{text-align:center;margin-top:20%;} .subtitle{font-size:1.2em;} .toc{page-break-after:always;}
+    .page-break{page-break-before:always;}
+  </style>
+</head>
+<body>
+  <section class="title-page">
+    <h1>${escapeHtml(meta.title)}</h1>
+    ${meta.subtitle ? `<p class="subtitle">${escapeHtml(meta.subtitle)}</p>` : ""}
+    <p>${escapeHtml(meta.author)}</p>
+  </section>
+  <nav class="toc"><h1>目次</h1><ol>${toc}</ol></nav>
+  ${chapters}
+</body>
+</html>`;
+  }
+
+  function exportHtml(){
+    const meta = kindleMeta();
+    downloadFile(`${slugify(meta.title)}.html`, new Blob([bookHtmlDocument()], { type: "text/html;charset=utf-8" }));
+    setKindleStatus("HTMLを書き出しました");
+  }
+
+  function exportMarkdown(){
+    saveCurrentChapter();
+    const meta = kindleMeta();
+    const text = [`# ${meta.title}`, meta.subtitle ? `## ${meta.subtitle}` : "", `著者: ${meta.author}`, "", meta.description, "", ...kindle.chapters.map(ch=>`# ${ch.title}\n\n${htmlToMarkdown(ch.body)}`)].join("\n").replace(/\n{3,}/g,"\n\n");
+    downloadFile(`${slugify(meta.title)}.md`, new Blob([text], { type: "text/markdown;charset=utf-8" }));
+    setKindleStatus("Markdownを書き出しました");
+  }
+
+  function xhtmlPage(title, body, lang){
+    return `<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeHtml(lang)}" xml:lang="${escapeHtml(lang)}">
+<head><title>${escapeHtml(title)}</title><link rel="stylesheet" type="text/css" href="style.css" /></head>
+<body><h1>${escapeHtml(title)}</h1>${cleanHtmlForBook(body).replace(/<br>/g,"<br />")}</body></html>`;
+  }
+
+  function epubFiles(){
+    saveCurrentChapter();
+    const meta = kindleMeta();
+    const id = `prompt-vault-${Date.now()}`;
+    const chapters = kindle.chapters.map((chapter, idx)=>({ path:`OEBPS/chapter-${idx + 1}.xhtml`, title:chapter.title, content:xhtmlPage(chapter.title, chapter.body, meta.language) }));
+    const navItems = chapters.map((ch, idx)=>`<li><a href="chapter-${idx + 1}.xhtml">${escapeHtml(ch.title)}</a></li>`).join("");
+    const manifest = chapters.map((ch, idx)=>`<item id="chapter-${idx + 1}" href="chapter-${idx + 1}.xhtml" media-type="application/xhtml+xml"/>`).join("\n    ");
+    const spine = chapters.map((_, idx)=>`<itemref idref="chapter-${idx + 1}"/>`).join("\n    ");
+    return [
+      { path:"mimetype", content:"application/epub+zip" },
+      { path:"META-INF/container.xml", content:`<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>` },
+      { path:"OEBPS/style.css", content:"body{font-family:serif;line-height:1.75;margin:5%;} h1{page-break-before:always;} .page-break{page-break-before:always;}" },
+      { path:"OEBPS/nav.xhtml", content:`<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeHtml(meta.language)}"><head><title>目次</title></head><body><nav epub:type="toc" xmlns:epub="http://www.idpf.org/2007/ops"><h1>目次</h1><ol>${navItems}</ol></nav></body></html>` },
+      { path:"OEBPS/content.opf", content:`<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bookid" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">${id}</dc:identifier><dc:title>${escapeHtml(meta.title)}</dc:title><dc:creator>${escapeHtml(meta.author)}</dc:creator><dc:language>${escapeHtml(meta.language)}</dc:language><meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d{3}Z$/, "Z")}</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="style.css" media-type="text/css"/>${manifest}</manifest><spine>${spine}</spine></package>` },
+      ...chapters
+    ];
+  }
+
+  function crc32(bytes){
+    let c = ~0;
+    for(let i=0;i<bytes.length;i++){
+      c ^= bytes[i];
+      for(let k=0;k<8;k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+    }
+    return ~c >>> 0;
+  }
+
+  function zipStore(files){
+    const enc = new TextEncoder();
+    const chunks = [];
+    const central = [];
+    let offset = 0;
+    const push16 = (arr, n)=>{ arr.push(n & 255, (n >>> 8) & 255); };
+    const push32 = (arr, n)=>{ arr.push(n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255); };
+    files.forEach(file=>{
+      const name = enc.encode(file.path);
+      const data = enc.encode(file.content);
+      const crc = crc32(data);
+      const local = [];
+      push32(local, 0x04034b50); push16(local, 20); push16(local, 0); push16(local, 0); push16(local, 0); push16(local, 0); push32(local, crc); push32(local, data.length); push32(local, data.length); push16(local, name.length); push16(local, 0);
+      chunks.push(new Uint8Array(local), name, data);
+      const cd = [];
+      push32(cd, 0x02014b50); push16(cd, 20); push16(cd, 20); push16(cd, 0); push16(cd, 0); push16(cd, 0); push16(cd, 0); push32(cd, crc); push32(cd, data.length); push32(cd, data.length); push16(cd, name.length); push16(cd, 0); push16(cd, 0); push16(cd, 0); push16(cd, 0); push32(cd, 0); push32(cd, offset);
+      central.push(new Uint8Array(cd), name);
+      offset += local.length + name.length + data.length;
+    });
+    const centralSize = central.reduce((sum, chunk)=>sum + chunk.length, 0);
+    const end = [];
+    push32(end, 0x06054b50); push16(end, 0); push16(end, 0); push16(end, files.length); push16(end, files.length); push32(end, centralSize); push32(end, offset); push16(end, 0);
+    return new Blob([...chunks, ...central, new Uint8Array(end)], { type:"application/epub+zip" });
+  }
+
+  function exportEpub(){
+    const meta = kindleMeta();
+    downloadFile(`${slugify(meta.title)}.epub`, zipStore(epubFiles()));
+    setKindleStatus("EPUBを書き出しました");
+  }
+
+  function persistKindleDraft(){
+    try{
+      const meta = kindleMeta();
+      localStorage.setItem(KINDLE_STORAGE_KEY, JSON.stringify({ meta, chapters:kindle.chapters, current:kindle.current }));
+      setKindleStatus("自動保存しました");
+    }catch(e){
+      setKindleStatus("自動保存できませんでした");
+    }
+  }
+
+  function restoreKindleDraft(){
+    try{
+      const saved = JSON.parse(localStorage.getItem(KINDLE_STORAGE_KEY) || "null");
+      if(!saved) return;
+      el("bookTitle").value = saved.meta?.title || el("bookTitle").value;
+      el("bookSubtitle").value = saved.meta?.subtitle || "";
+      el("bookAuthor").value = saved.meta?.author || el("bookAuthor").value;
+      el("bookLanguage").value = saved.meta?.language || "ja";
+      el("bookDescription").value = saved.meta?.description || "";
+      kindle.chapters = Array.isArray(saved.chapters) && saved.chapters.length ? saved.chapters : kindle.chapters;
+      kindle.current = Math.min(saved.current || 0, kindle.chapters.length - 1);
+      const chapter = kindle.chapters[kindle.current];
+      el("chapterTitle").value = chapter.title;
+      el("chapterBody").innerHTML = chapter.body;
+    }catch(e){}
+  }
+
+  function initKindleEditor(){
+    restoreKindleDraft();
+    renderChapterList();
+    setKindleStatus("準備完了");
+    document.querySelectorAll(".toolbar button[data-cmd]").forEach(btn=>{
+      btn.onclick = ()=>{
+        const cmd = btn.getAttribute("data-cmd");
+        const value = btn.getAttribute("data-value") || (cmd === "createLink" ? prompt("URLを入力してください") : null);
+        if(cmd !== "createLink" || value) document.execCommand(cmd, false, value);
+        el("chapterBody").focus();
+        saveCurrentChapter();
+      };
+    });
+    el("insertPageBreak").onclick = ()=>{
+      document.execCommand("insertHTML", false, '<div class="page-break"></div><p></p>');
+      saveCurrentChapter();
+    };
+    el("addChapter").onclick = ()=>{
+      saveCurrentChapter();
+      kindle.chapters.push({ title:`第${kindle.chapters.length + 1}章`, body:"<p>新しい章の本文を書きます。</p>" });
+      loadChapter(kindle.chapters.length - 1);
+    };
+    el("deleteChapter").onclick = ()=>{
+      if(kindle.chapters.length === 1) return setKindleStatus("最後の章は削除できません");
+      kindle.chapters.splice(kindle.current, 1);
+      kindle.current = Math.max(0, kindle.current - 1);
+      const chapter = kindle.chapters[kindle.current];
+      el("chapterTitle").value = chapter.title;
+      el("chapterBody").innerHTML = chapter.body;
+      renderChapterList();
+      persistKindleDraft();
+    };
+    ["bookTitle","bookSubtitle","bookAuthor","bookLanguage","bookDescription","chapterTitle"].forEach(id=>el(id).addEventListener("input", saveCurrentChapter));
+    el("chapterBody").addEventListener("input", saveCurrentChapter);
+    el("importPastedManuscript").onclick = importPastedManuscript;
+    el("importManuscript").onclick = importManuscriptFile;
+    el("manuscriptUpload").addEventListener("change", importManuscriptFile);
+    el("exportHtml").onclick = exportHtml;
+    el("exportMarkdown").onclick = exportMarkdown;
+    el("exportEpub").onclick = exportEpub;
+  }
+
   function route(){
     const hash = (location.hash || "#prompts").replace("#","");
-    const sp = el("section-prompts");
-    const si = el("section-images");
-    const np = el("nav-prompts");
-    const ni = el("nav-images");
-
-    if(hash === "images"){
-      sp.classList.remove("on"); si.classList.add("on");
-      np.classList.remove("active"); ni.classList.add("active");
-    }else{
-      si.classList.remove("on"); sp.classList.add("on");
-      ni.classList.remove("active"); np.classList.add("active");
-    }
+    const sections = {
+      prompts: el("section-prompts"),
+      images: el("section-images"),
+      kindle: el("section-kindle")
+    };
+    const navs = {
+      prompts: el("nav-prompts"),
+      images: el("nav-images"),
+      kindle: el("nav-kindle")
+    };
+    const active = sections[hash] ? hash : "prompts";
+    Object.keys(sections).forEach(key=>{
+      sections[key].classList.toggle("on", key === active);
+      navs[key].classList.toggle("active", key === active);
+    });
   }
 
   function openModal(src, cap){
@@ -298,6 +813,7 @@
     renderAll();
   });
 
+  initKindleEditor();
   load();
 </script>
 </body>
