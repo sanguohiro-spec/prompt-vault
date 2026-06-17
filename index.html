@@ -61,6 +61,7 @@
     .chapter-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}.chapter-item{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px;border:1px solid var(--line);border-radius:12px;background:#0f1118;cursor:pointer}.chapter-item.on{border-color:rgba(124,92,255,.7);background:rgba(124,92,255,.12)}.chapter-item span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.toolbar button{min-width:42px}.editor-title{font-size:20px;font-weight:700}.word-editor{min-height:430px;background:#f8f5ef;color:#171717;border-radius:14px;border:1px solid #ddd2c2;padding:32px;line-height:1.9;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;outline:none}.word-editor:focus{box-shadow:0 0 0 3px rgba(124,92,255,.2)}.word-editor h1,.word-editor h2{line-height:1.35}.word-editor p{margin:0 0 1em}.status{color:var(--muted);font-size:12px;line-height:1.6}.export-grid{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:620px){.export-grid{grid-template-columns:repeat(3,1fr)}}
     .import-box{border:1px dashed rgba(124,92,255,.55);border-radius:14px;background:rgba(124,92,255,.06);padding:12px;margin:10px 0}.import-box input[type="file"]{width:100%;color:var(--muted)}.import-box .hint{color:var(--muted);font-size:12px;line-height:1.6;margin-top:8px}.paste-area{min-height:150px}.paste-guide{background:rgba(124,92,255,.1);border:1px solid rgba(124,92,255,.35);border-radius:12px;color:var(--text);font-size:13px;line-height:1.6;padding:10px;margin-bottom:10px}
+    .feature-guide{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}.feature-card{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:12px}.feature-card strong{display:block;margin-bottom:4px}.feature-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}@media(min-width:760px){.feature-guide{grid-template-columns:repeat(3,1fr)}}
   </style>
 </head>
 <body>
@@ -100,7 +101,13 @@
   <section id="section-kindle" class="section">
     <div class="hero">
       <h1>Kindle向け原稿エディタ</h1>
-      <p>中央のクリーム色の編集欄に直接貼り付けられます。長い原稿は左の貼り付け欄やファイル読み込みから章分割して、Kindle Direct Publishingで使いやすいHTML/EPUB/Markdownへ変換できます。下書きはブラウザに自動保存されます。</p>
+      <p>ここでは、Kindle本の原稿を「貼る・整える・章に分ける・ファイルにする」ことができます。中央のクリーム色の編集欄に直接貼り付けるか、長い原稿は左の貼り付け欄/ファイル読み込みから章分割して、HTML/EPUB/Markdownへ変換できます。</p>
+    </div>
+
+    <div class="feature-guide" aria-label="この画面でできること">
+      <div class="feature-card"><strong>1. 原稿を入れる</strong><p>1章ずつなら右の本文欄へ直接貼り付け。全文なら左の貼り付け欄、またはTXT/Markdown/HTMLファイルを読み込みます。</p></div>
+      <div class="feature-card"><strong>2. 本らしく整える</strong><p>タイトル・著者名・章タイトルを設定し、太字、見出し、箇条書き、リンク、改ページを追加できます。</p></div>
+      <div class="feature-card"><strong>3. Kindle用に出力</strong><p>KDPへ出すEPUB、Kindle Createで仕上げやすいHTML、バックアップ用Markdownを書き出せます。</p></div>
     </div>
 
     <div class="kindle-layout">
